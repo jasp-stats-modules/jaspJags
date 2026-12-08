@@ -52,7 +52,8 @@ JAGS(
   thinning = 1,
   tracePlot = FALSE,
   userData = list(list(levels = list(), name = "Parameter", values = list()), list(levels
-    = list(), name = "R Code", values = list()))
+    = list(), name = "R Code", values = list())),
+  ...
 )
 }
 \arguments{
@@ -132,6 +133,9 @@ Defaults to \code{TRUE}.}
 Defaults to \code{FALSE}.}
 
 \item{userData, }{Each row has a 'Parameter', the name to be used in the JAGS model code, and an 'R Code', the value for the data. This value can also be R code.}
+
+\item{...}{options that are not an argument of this function: the options of an older version of the
+analysis, to be used together with \code{version}. They are upgraded to the options of this version.}
 }
 \description{
 JAGS -- Just Another Gibbs Sampler -- is software for general purpose Bayesian inference. One can specify a model using JAGS syntax and let JAGS draw samples from the posterior distribution.

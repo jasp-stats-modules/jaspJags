@@ -72,6 +72,9 @@
 #' @param tracePlot, Show a trace plot of the posterior samples for each parameter selected under 'Show results for these parameters'.
 #'    Defaults to \code{FALSE}.
 #' @param userData, Each row has a 'Parameter', the name to be used in the JAGS model code, and an 'R Code', the value for the data. This value can also be R code.
+#' @param ... options that are not an argument of this function: the options of an older version of the
+#'   analysis, to be used together with `version`. They are upgraded to the options of this version.
+#' @export
 JAGS <- function(
           data = NULL,
           version = "1",
@@ -108,9 +111,15 @@ JAGS <- function(
           setSeed = FALSE,
           thinning = 1,
           tracePlot = FALSE,
-          userData = list(list(levels = list(), name = "Parameter", values = list()), list(levels = list(), name = "R Code", values = list()))) {
+          userData = list(list(levels = list(), name = "Parameter", values = list()), list(levels = list(), name = "R Code", values = list())),
+          ...) {
 
-   options <- mget(names(formals(sys.function())), envir = environment(), inherits = FALSE)
+   options <- mget(setdiff(names(formals(sys.function())), "..."), envir = environment(), inherits = FALSE)
+   options <- c(options, list(...))
+   if (!all(nzchar(names(options))) || anyDuplicated(names(options)))
+      stop("The extra options given to JAGS must be named, each name once.")
+   if (...length() > 0L && missing(version))
+      stop("JAGS has no option ", paste(names(list(...)), collapse = ", "), ". Options of an older version need the `version` they were written for.")
    options[["data"]] <- NULL
    options[["version"]] <- NULL
 
