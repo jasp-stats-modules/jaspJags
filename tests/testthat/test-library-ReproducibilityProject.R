@@ -6,7 +6,7 @@ context("Library: ReproducibilityProject")
 test_that("JAGS (analysis 1) results match", {
 
   # Run the R syntax of analysis 1 of the JASP example file on the data of the file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "ReproducibilityProject.jasp")
+  jaspFile <- jaspTools::examplePath("ReproducibilityProject.jasp", source = "library")
   # As the other tests of the module, the MCMC samples are read from a file instead of being drawn by JAGS
   options(JASP_JAGS_UNITTEST_DATAFILE = "jags-test-model-ReproducibilityProject.rds")
   set.seed(1)
@@ -57,17 +57,12 @@ test_that("JAGS (analysis 1) results match", {
 }
 ", parameters = list("alpha", "mu", "tau", "clust", "phi")),
           monitoredParametersShown = list(types = list("unknown", "unknown", "unknown"), value = list("tau", "phi", "alpha")),
-          userData = list(list(levels = "Row 0", name = "Parameter", values = "n"), list(levels = "Row 0", name = "R Code", values = "94"))))
+          userData = list(list(levels = list("Row 0"), name = "Parameter", values = list("n")),
+                          list(levels = list("Row 0"), name = "R Code", values = list("94")))))
 
-  table <- results[["results"]][["mainContainer"]][["collection"]][["mainContainer_mainTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list(0.690384334729337, 0.82690549667785, 0.931278344041008, 0.822645195299868,
-     0.0601949349599412, 924, "alpha", 1.00944960177376, 1.00340490988344,
-     0.391158088429516, 0.540772319056894, 0.732598356988506, 0.544377714829945,
-     0.0859862713383137, 744, "phi", 1.00930091997612, 1.00389736063606,
-     30.7515596079611, 49.0011889795468, 70.2860588136251, 49.3910975273137,
-     9.98719423440496, 1559, "tau", 1.00495946898306, 1.00126911447024
-    ))
+  snapshotTableNode <- results[["results"]][["mainContainer"]][["collection"]][["mainContainer_mainTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "analysis-1-main")
 
 })
 
